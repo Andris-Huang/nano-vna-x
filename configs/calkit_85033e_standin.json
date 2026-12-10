@@ -1,0 +1,6 @@
+{
+  "_note": "Keysight 85033E 3.5 mm values used as a STAND-IN for the Tojoin 3.5 mm J-calibrator (no published Tojoin coefficients found 12/07). Offset loss ignored.",
+  "open":  {"C0": 49.433, "C1": -310.13, "C2": 23.168, "C3": -0.15966, "delay_ps": 29.243},
+  "short": {"L0": 2.0765, "L1": -108.54, "L2": 2.1705, "L3": -0.01, "delay_ps": 31.785},
+  "load":  {}
+}

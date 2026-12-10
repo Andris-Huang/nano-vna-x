@@ -1,0 +1,11 @@
+# measurement data lives on Google Drive (data.zip), not in git
+data/
+
+# Python
+__pycache__/
+*.pyc
+
+# editor / OS
+.vscode/
+Thumbs.db
+desktop.ini

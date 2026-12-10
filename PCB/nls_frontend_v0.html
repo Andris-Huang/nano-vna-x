@@ -1,0 +1,777 @@
+<title>NLS Front-End Board v0</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Public+Sans:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column (~75ch) for prose; diagrams and tables break out wider, each in its own scroll box. */
+:root{
+  --bg:#f3f4f0; --panel:#e8eae3; --ink:#1c2420; --muted:#59645d; --rule:#c9cdc3;
+  --copper:#a8561f; --mask:#1e6a4d; --rx:#2f5f93; --warn:#a33a2a;
+  --fill:#ffffff; --can:#dfe6dc;
+  --f-display:"Archivo","Arial Narrow",Arial,sans-serif;
+  --f-body:"Public Sans","Segoe UI",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",Consolas,"Courier New",monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121614; --panel:#1b211e; --ink:#e2e7e2; --muted:#9aa59e; --rule:#34403a;
+  --copper:#e08a52; --mask:#5dbb8f; --rx:#7fb0e6; --warn:#ef8a78;
+  --fill:#1a201d; --can:#22302a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121614; --panel:#1b211e; --ink:#e2e7e2; --muted:#9aa59e; --rule:#34403a;
+  --copper:#e08a52; --mask:#5dbb8f; --rx:#7fb0e6; --warn:#ef8a78;
+  --fill:#1a201d; --can:#22302a; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15.5px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 72px}
+main{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:40px}
+.prose{max-width:76ch}
+h1,h2,h3{font-family:var(--f-display);font-stretch:85%;line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,5vw,46px);font-weight:800;letter-spacing:-.01em}
+h2{font-size:26px;font-weight:750;display:flex;gap:12px;align-items:baseline}
+h2 .tag{font-family:var(--f-mono);font-size:13px;font-weight:400;color:var(--copper);letter-spacing:.06em}
+h3{font-size:18px;font-weight:700;margin-top:6px}
+p{margin:0}
+section{display:flex;flex-direction:column;gap:14px}
+.eyebrow{font-family:var(--f-mono);font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mask)}
+.lede{font-size:17px;color:var(--ink)}
+.muted{color:var(--muted)}
+code,.mono{font-family:var(--f-mono);font-size:.88em}
+ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.specs div{background:var(--bg);padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.specs .k{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.specs .v{font-family:var(--f-display);font-stretch:85%;font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}
+.specs .n{font-size:13px;color:var(--muted)}
+.fig{background:var(--fill);border:1px solid var(--rule);padding:12px;overflow-x:auto}
+.fig svg{display:block;min-width:900px;width:100%;height:auto}
+.fig.narrow svg{min-width:640px}
+.cap{font-size:13.5px;color:var(--muted);max-width:90ch}
+.tbl{overflow-x:auto;border:1px solid var(--rule)}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--panel);font-weight:600}
+tr:last-child td{border-bottom:none}
+td.num{text-align:right;white-space:nowrap}
+td.pn{font-family:var(--f-mono);font-size:13px;white-space:nowrap;font-weight:600}
+tr.grp td{background:var(--panel);font-family:var(--f-display);font-stretch:85%;font-weight:700;font-size:15px}
+.note{border-left:3px solid var(--copper);padding:8px 14px;background:var(--panel);max-width:90ch}
+.note.warn{border-color:var(--warn)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
+.two>*{min-width:0}
+.legend{display:flex;flex-wrap:wrap;gap:18px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:22px;height:3px}
+/* SVG styling */
+svg text{font-family:var(--f-mono);fill:var(--ink)}
+svg .t-s{font-size:11px} svg .t-xs{font-size:9.5px;fill:var(--muted)} svg .t-b{font-size:12.5px;font-weight:600}
+svg .t-h{font-family:var(--f-display);font-size:14px;font-weight:700}
+svg .blk{fill:var(--fill);stroke:var(--ink);stroke-width:1.3}
+svg .blk2{fill:var(--panel);stroke:var(--ink);stroke-width:1.3}
+svg .w{fill:none;stroke:var(--ink);stroke-width:1.3}
+svg .ls{fill:none;stroke:var(--copper);stroke-width:2.6}
+svg .tk{fill:none;stroke:var(--mask);stroke-width:2.2}
+svg .rx{fill:none;stroke:var(--rx);stroke-width:1.8}
+svg .off{fill:none;stroke:var(--muted);stroke-width:1.4;stroke-dasharray:5 4}
+svg .edge{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:2 3}
+svg .dot{fill:var(--ink)}
+svg .conn{fill:var(--fill);stroke:var(--ink);stroke-width:1.5}
+svg .board{fill:var(--panel);stroke:var(--ink);stroke-width:.35}
+svg .zone{fill:var(--fill);stroke:var(--ink);stroke-width:.2}
+svg .can{fill:var(--can);stroke:var(--mask);stroke-width:.35;stroke-dasharray:1.2 .6}
+svg .hole{fill:var(--bg);stroke:var(--ink);stroke-width:.2}
+svg .lsm{fill:none;stroke:var(--copper);stroke-width:.6}
+svg .tkm{fill:none;stroke:var(--mask);stroke-width:.5}
+svg .rxm{fill:none;stroke:var(--rx);stroke-width:.4}
+svg .ctl{fill:none;stroke:var(--muted);stroke-width:.3;stroke-dasharray:1 .7}
+svg .lt{font-size:2.3px} svg .lts{font-size:1.75px;fill:var(--muted)} svg .lth{font-family:var(--f-display);font-size:2.8px;font-weight:700}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<main>
+
+<header style="display:flex;flex-direction:column;gap:12px">
+  <div class="eyebrow">EE217B · test-set PCB · rev 0 draft · 2026-11-09</div>
+  <h1>NLS Front-End Board v0</h1>
+  <p class="lede prose">This is the source and test-set half of a board for measuring nonlinear S-parameters (simplified X-parameters). It takes two PLL outputs at a constant +5 dBm. It sets their levels with digital step attenuators, cleans up the harmonics of the large-signal tone, and drives an off-board DUT. Directional couplers sample the four waves a1, b1, a2 and b2 for a receiver that will be added later.</p>
+  <p class="prose muted">The PLLs, mixers and ADC are not covered here. Each coupled port ends at a pad footprint and a connector, which is where the receiver will attach.</p>
+</header>
+
+<section>
+  <h2><span class="tag">00</span>What the board has to do</h2>
+  <div class="specs">
+    <div><span class="k">Large-signal tone A11</span><span class="v">1.0–2.0 GHz</span><span class="n">From PLL-A at port 1. Sets the DUT's operating point.</span></div>
+    <div><span class="k">Harmonics measured</span><span class="v">f0, 2f0, 3f0</span><span class="n">Everything after the filters has to work from 1 to 6 GHz.</span></div>
+    <div><span class="k">Drive at DUT port 1</span><span class="v">−19 … +8 dBm</span><span class="n">Set in 0.25 dB steps. +8 dBm is a firmware cap; the hardware can reach +10.4 to +12.6 dBm.</span></div>
+    <div><span class="k">Source harmonics at DUT</span><span class="v">≤ −60 dBc</span><span class="n">At least 20 dB below the DUT's own H2 of about −30 to −40 dBc. The filters give ≥61 dB of H2 rejection at the worst band edge.</span></div>
+    <div><span class="k">Tickle tone</span><span class="v">1–6 GHz</span><span class="n">From PLL-B, into port 1 or port 2. Max at the DUT is about −15 dBm at 2–6 GHz and −21 dBm at 1 GHz. 63.5 dB of control range.</span></div>
+    <div><span class="k">Wave samples</span><span class="v">a1 b1 a2 b2</span><span class="n">16–25 dB coupling (not flat with frequency), then a pad, then an SMA to the receiver.</span></div>
+  </div>
+  <p class="prose">A simplified X-parameter extraction needs three things from this board:</p>
+  <ul class="prose">
+    <li>A clean, swept large tone at port 1. The DUT response B<sub>p,k</sub>(|A11|) is measured at every harmonic k.</li>
+    <li>A small tickle A<sub>q,l</sub> that can be placed at either port and at any harmonic l. This gives the S and T terms, which are the linear response around the large-signal operating point.</li>
+    <li>A defined 50 Ω environment at every harmonic, and the incident waves measured, including the source's own residual harmonics A<sub>1,2</sub> and A<sub>1,3</sub>, so that they can be included in the model or subtracted.</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="tag">01</span>Signal architecture</h2>
+  <div class="legend">
+    <span><i style="background:var(--copper)"></i>Large signal at f0</span>
+    <span><i style="background:var(--mask)"></i>Tickle at l·f0</span>
+    <span><i style="background:var(--rx)"></i>Coupled samples to the receiver</span>
+    <span><i style="border-top:2px dashed var(--muted);height:0"></i>Off board</span>
+  </div>
+  <div class="fig">
+<svg viewBox="0 0 1130 575" role="img" aria-label="RF block diagram of the front-end board">
+  <!-- board edge -->
+  <line class="edge" x1="985" y1="20" x2="985" y2="560"/>
+  <text class="t-xs" x="990" y="32">board edge</text>
+
+  <!-- ===== Port-1 row (y=150) ===== -->
+  <rect class="blk2" x="20" y="125" width="92" height="50" rx="3"/>
+  <text class="t-b" x="66" y="146" text-anchor="middle">PLL-A</text>
+  <text class="t-xs" x="66" y="162" text-anchor="middle">1–2 GHz · +5 dBm</text>
+  <path class="ls" d="M112 150H140"/>
+  <rect class="blk" x="140" y="135" width="50" height="30"/>
+  <text class="t-s" x="165" y="154" text-anchor="middle">PAD</text>
+  <text class="t-xs" x="165" y="182" text-anchor="middle">1–2 dB</text>
+  <path class="ls" d="M190 150H215"/>
+  <rect class="blk" x="215" y="128" width="82" height="44"/>
+  <text class="t-b" x="256" y="147" text-anchor="middle">DSA1</text>
+  <text class="t-xs" x="256" y="162" text-anchor="middle">PE43711</text>
+  <path class="ls" d="M297 150H325"/>
+  <path class="blk" d="M325 120V180L387 150Z"/>
+  <text class="t-s" x="347" y="154" text-anchor="middle">DRV</text>
+  <text class="t-xs" x="356" y="196" text-anchor="middle">PHA-1+, +13.5–15 dB</text>
+  <path class="ls" d="M387 150H412"/>
+  <!-- SW1 -->
+  <rect class="blk" x="412" y="64" width="30" height="152"/>
+  <text class="t-s" x="427" y="230" text-anchor="middle">SW1</text>
+  <text class="t-xs" x="427" y="243" text-anchor="middle">PE42441</text>
+  <!-- filters -->
+  <g>
+    <path class="ls" d="M442 80H470M590 80H620"/>
+    <rect class="blk" x="470" y="66" width="120" height="28"/>
+    <text class="t-s" x="530" y="84" text-anchor="middle">LPF-A  ≤1.3 GHz</text>
+    <path class="ls" d="M442 120H470M590 120H620"/>
+    <rect class="blk" x="470" y="106" width="120" height="28"/>
+    <text class="t-s" x="530" y="124" text-anchor="middle">LPF-B  ≤1.7 GHz</text>
+    <path class="ls" d="M442 160H470M590 160H620"/>
+    <rect class="blk" x="470" y="146" width="120" height="28"/>
+    <text class="t-s" x="530" y="164" text-anchor="middle">LPF-C  ≤2.0 GHz</text>
+    <path class="ls" d="M442 200H620" style="stroke-dasharray:6 4"/>
+    <text class="t-xs" x="530" y="194" text-anchor="middle">bypass (wideband / small-signal)</text>
+    <text class="t-xs" x="530" y="58" text-anchor="middle">each LPF = 2× LFCN (depth) + XLF (absorptive, DUT side)</text>
+  </g>
+  <rect class="blk" x="620" y="64" width="30" height="152"/>
+  <text class="t-s" x="635" y="230" text-anchor="middle">SW2</text>
+  <text class="t-xs" x="635" y="243" text-anchor="middle">PE42441</text>
+  <path class="ls" d="M650 150H690"/>
+  <!-- INJ1 -->
+  <rect class="blk" x="690" y="132" width="72" height="36"/>
+  <text class="t-s" x="726" y="147" text-anchor="middle">INJ1</text>
+  <text class="t-xs" x="726" y="160" text-anchor="middle">SCBD-10</text>
+  <path class="w" d="M703 168V184"/>
+  <rect class="blk" x="697" y="184" width="12" height="18"/>
+  <path class="w" d="M703 202V210M695 210H711M698 214H708"/>
+  <text class="t-xs" x="676" y="198" text-anchor="end">CPL-F 50 Ω</text>
+  <path class="ls" d="M762 150H790"/>
+  <!-- DDC1 -->
+  <rect class="blk" x="790" y="128" width="110" height="44"/>
+  <text class="t-b" x="845" y="147" text-anchor="middle">DDC1</text>
+  <text class="t-xs" x="845" y="162" text-anchor="middle">SCBD-16-63HP+</text>
+  <path class="ls" d="M900 150H955"/>
+  <circle class="conn" cx="962" cy="150" r="7"/>
+  <text class="t-b" x="962" y="128" text-anchor="middle">P1</text>
+  <!-- receiver taps P1 -->
+  <path class="rx" d="M815 128V104M815 84V52"/>
+  <rect class="blk" x="805" y="84" width="20" height="20"/>
+  <text class="t-xs" x="815" y="98" text-anchor="middle">π</text>
+  <circle class="conn" cx="815" cy="46" r="6"/>
+  <text class="t-b" x="815" y="28" text-anchor="middle" style="fill:var(--rx)">a1</text>
+  <path class="rx" d="M875 128V104M875 84V52"/>
+  <rect class="blk" x="865" y="84" width="20" height="20"/>
+  <text class="t-xs" x="875" y="98" text-anchor="middle">π</text>
+  <circle class="conn" cx="875" cy="46" r="6"/>
+  <text class="t-b" x="875" y="28" text-anchor="middle" style="fill:var(--rx)">b1</text>
+  <text class="t-xs" x="770" y="16" text-anchor="end">SMA to receiver / mixers (rev 0: bench mixers)</text>
+
+  <!-- ===== Tickle row (y=300) ===== -->
+  <rect class="blk2" x="20" y="275" width="92" height="50" rx="3"/>
+  <text class="t-b" x="66" y="296" text-anchor="middle">PLL-B</text>
+  <text class="t-xs" x="66" y="312" text-anchor="middle">1–6 GHz · +5 dBm</text>
+  <path class="tk" d="M112 300H140"/>
+  <rect class="blk" x="140" y="285" width="50" height="30"/>
+  <text class="t-s" x="165" y="304" text-anchor="middle">PAD</text>
+  <text class="t-xs" x="165" y="332" text-anchor="middle">3 dB</text>
+  <path class="tk" d="M190 300H215"/>
+  <rect class="blk" x="215" y="278" width="82" height="44"/>
+  <text class="t-b" x="256" y="297" text-anchor="middle">DSA2</text>
+  <text class="t-xs" x="256" y="312" text-anchor="middle">31.75/0.25 dB</text>
+  <path class="tk" d="M297 300H325"/>
+  <rect class="blk" x="325" y="278" width="82" height="44"/>
+  <text class="t-b" x="366" y="297" text-anchor="middle">DSA3</text>
+  <text class="t-xs" x="366" y="312" text-anchor="middle">31.75/0.25 dB</text>
+  <path class="tk" d="M407 300H440"/>
+  <rect class="blk" x="440" y="250" width="30" height="100"/>
+  <text class="t-s" x="455" y="366" text-anchor="middle">SW3</text>
+  <text class="t-xs" x="455" y="379" text-anchor="middle">PE42441 (absorptive)</text>
+  <!-- throws -->
+  <path class="tk" d="M470 262H740V168"/>
+  <text class="t-xs" x="600" y="256" text-anchor="middle">→ port 1 (INJ1 CPL-R)</text>
+  <path class="tk" d="M470 338H740V432"/>
+  <text class="t-xs" x="600" y="352" text-anchor="middle">→ port 2 (INJ2 CPL-R)</text>
+  <path class="tk" d="M470 287H560"/>
+  <circle class="conn" cx="566" cy="287" r="5"/>
+  <text class="t-xs" x="576" y="291">AUX / cal (U.FL)</text>
+  <path class="tk" d="M470 313H505V318"/>
+  <rect class="blk" x="499" y="318" width="12" height="16"/>
+  <path class="w" d="M505 334V338M497 338H513M500 342H510" />
+  <text class="t-xs" x="518" y="330">off: 50 Ω</text>
+
+  <!-- DUT -->
+  <rect class="blk2" x="1020" y="118" width="96" height="364" rx="4"/>
+  <text class="t-h" x="1068" y="296" text-anchor="middle">DUT</text>
+  <text class="t-xs" x="1068" y="314" text-anchor="middle">(off board)</text>
+  <path class="off" d="M969 150H1020M969 450H1020"/>
+  <text class="t-xs" x="1068" y="155" text-anchor="middle">in</text>
+  <text class="t-xs" x="1068" y="455" text-anchor="middle">out</text>
+
+  <!-- ===== Port-2 row (y=450) ===== -->
+  <circle class="conn" cx="962" cy="450" r="7"/>
+  <text class="t-b" x="962" y="478" text-anchor="middle">P2</text>
+  <path class="ls" d="M955 450H900"/>
+  <rect class="blk" x="790" y="428" width="110" height="44"/>
+  <text class="t-b" x="845" y="447" text-anchor="middle">DDC2</text>
+  <text class="t-xs" x="845" y="462" text-anchor="middle">SCBD-16-63HP+</text>
+  <path class="rx" d="M815 472V496M815 516V548"/>
+  <rect class="blk" x="805" y="496" width="20" height="20"/>
+  <text class="t-xs" x="815" y="510" text-anchor="middle">π</text>
+  <circle class="conn" cx="815" cy="554" r="6"/>
+  <text class="t-b" x="790" y="558" text-anchor="end" style="fill:var(--rx)">a2</text>
+  <path class="rx" d="M875 472V496M875 516V548"/>
+  <rect class="blk" x="865" y="496" width="20" height="20"/>
+  <text class="t-xs" x="875" y="510" text-anchor="middle">π</text>
+  <circle class="conn" cx="875" cy="554" r="6"/>
+  <text class="t-b" x="900" y="558" style="fill:var(--rx)">b2</text>
+  <path class="ls" d="M790 450H762"/>
+  <rect class="blk" x="690" y="432" width="72" height="36"/>
+  <text class="t-s" x="726" y="447" text-anchor="middle">INJ2</text>
+  <text class="t-xs" x="726" y="460" text-anchor="middle">SCBD-10</text>
+  <path class="w" d="M703 432V416"/>
+  <rect class="blk" x="697" y="398" width="12" height="18"/>
+  <path class="w" d="M703 398V390M695 390H711M698 386H708"/>
+  <text class="t-xs" x="676" y="410" text-anchor="end">CPL-F 50 Ω</text>
+  <path class="ls" d="M690 450H650"/>
+  <rect class="blk" x="600" y="435" width="50" height="30"/>
+  <text class="t-s" x="625" y="454" text-anchor="middle">PAD</text>
+  <text class="t-xs" x="625" y="482" text-anchor="middle">10 dB, 1 W</text>
+  <path class="ls" d="M600 450H567"/>
+  <circle class="conn" cx="560" cy="450" r="7"/>
+  <text class="t-b" x="548" y="447" text-anchor="end">P2 LOAD</text>
+  <text class="t-xs" x="548" y="462" text-anchor="end">50 Ω cap, or SA monitor</text>
+
+  <!-- notes -->
+  <text class="t-xs" x="20" y="420">INJ1/INJ2 are bidirectional couplers with OUT facing</text>
+  <text class="t-xs" x="20" y="434">the DUT. The tickle goes into CPL-R, which couples toward</text>
+  <text class="t-xs" x="20" y="448">OUT (the DUT). CPL-F is terminated in 50 Ω.</text>
+  <text class="t-xs" x="20" y="476">The tickle enters before DDC1/DDC2, so a1 and a2</text>
+  <text class="t-xs" x="20" y="490">measure the total incident wave (large tone + tickle +</text>
+  <text class="t-xs" x="20" y="504">residual source harmonics).</text>
+</svg>
+  </div>
+  <p class="cap">Order of parts along port 1, from the source outward: level control, then gain, then the harmonic filter, then tickle injection, then the measurement couplers, then the port. Every part closer to the DUT than the filters must be good to 6 GHz. Port 2 mirrors port 1, but ends in a 10 dB pad and a load instead of a source, so the DUT output sees 50 Ω at every harmonic.</p>
+  <div class="two">
+  <div class="prose" style="display:flex;flex-direction:column;gap:8px">
+    <h3>Why a step attenuator and a fixed-gain driver, not a VGA</h3>
+    <p>An active VGA sits in the path and makes harmonics that change with its gain setting. That is exactly the error the board is meant to remove. The PE43711 is a passive SOI attenuator: IIP3 +56 dBm, 0.25 dB steps, and it powers up at its maximum attenuation of 31.75 dB. The PHA-1+ driver then runs at a fixed bias, so its distortion depends only on its output level. The filters after it remove that distortion.</p>
+  </div>
+  <div class="prose" style="display:flex;flex-direction:column;gap:8px">
+    <h3>Why the filters face the DUT through an absorptive section</h3>
+    <p>An LFCN low-pass reflects its stopband. On its own it would present the DUT with an unknown reactance at 2f0 and 3f0, which shifts the harmonics the DUT generates. The XLF reflectionless filter absorbs those frequencies into an internal load instead, giving a stopband return loss of 15–21 dB. The two LFCNs behind it provide the depth. Only SW2 (IIP3 +58 dBm) and the passive couplers sit between the filters and the DUT.</p>
+  </div>
+</div>
+
+</section>
+
+<section>
+  <h2><span class="tag">02</span>Power budget and levels</h2>
+  <p class="prose">The table below follows the large-signal path at the upper edge of each filter band, where loss is highest, with DSA1 at 0 dB. Losses are typical datasheet values. The driver gain at 1.3 and 1.7 GHz is interpolated, and FR4 trace losses are estimates.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Stage (large signal, dBm after stage)</th><th>Part</th><th class="num">1.0 GHz</th><th class="num">1.3 GHz</th><th class="num">1.7 GHz</th><th class="num">2.0 GHz</th></tr></thead>
+    <tbody>
+      <tr><td>PLL-A output</td><td>—</td><td class="num">+5.0</td><td class="num">+5.0</td><td class="num">+5.0</td><td class="num">+5.0</td></tr>
+      <tr><td>π pad (fitted as 0 Ω)</td><td>0402</td><td class="num">+5.0</td><td class="num">+5.0</td><td class="num">+5.0</td><td class="num">+5.0</td></tr>
+      <tr><td>DSA1 at 0 dB (IL 1.6)</td><td class="pn">PE43711B-Z</td><td class="num">+3.4</td><td class="num">+3.4</td><td class="num">+3.4</td><td class="num">+3.4</td></tr>
+      <tr><td>Driver (gain ~15.0 / 14.6 / 14.0 / 13.5)</td><td class="pn">PHA-1+</td><td class="num">+18.4</td><td class="num">+18.0</td><td class="num">+17.4</td><td class="num">+16.9</td></tr>
+      <tr><td>DC blocks + choke loading (0.3)</td><td class="pn">TCCH-80+</td><td class="num">+18.1</td><td class="num">+17.7</td><td class="num">+17.1</td><td class="num">+16.6</td></tr>
+      <tr><td>SW1 (0.8)</td><td class="pn">PE42441E-Z</td><td class="num">+17.3</td><td class="num">+16.9</td><td class="num">+16.3</td><td class="num">+15.8</td></tr>
+      <tr><td>Filter band: 2× LFCN + XLF (2.8 / 3.8 / 3.9 / 3.5)</td><td>band A / A / B / C</td><td class="num">+14.5</td><td class="num">+13.1</td><td class="num">+12.4</td><td class="num">+12.3</td></tr>
+      <tr><td>SW2 (0.8)</td><td class="pn">PE42441E-Z</td><td class="num">+13.7</td><td class="num">+12.3</td><td class="num">+11.6</td><td class="num">+11.5</td></tr>
+      <tr><td>INJ1 mainline (0.5)</td><td class="pn">SCBD-10-63HP+</td><td class="num">+13.2</td><td class="num">+11.8</td><td class="num">+11.1</td><td class="num">+11.0</td></tr>
+      <tr><td>DDC1 mainline (0.2)</td><td class="pn">SCBD-16-63HP+</td><td class="num">+13.0</td><td class="num">+11.6</td><td class="num">+10.9</td><td class="num">+10.8</td></tr>
+      <tr><td>Traces + edge SMA (0.4)</td><td>—</td><td class="num"><b>+12.6</b></td><td class="num"><b>+11.2</b></td><td class="num"><b>+10.5</b></td><td class="num"><b>+10.4</b></td></tr>
+      <tr><td>Minimum at P1 (DSA1 at 31.75 dB)</td><td></td><td class="num">−19.2</td><td class="num">−20.6</td><td class="num">−21.3</td><td class="num">−21.4</td></tr>
+    </tbody>
+  </table></div>
+  <ul class="prose">
+    <li><b>Headroom.</b> At the +8 dBm cap the driver output is about +14 dBm. That is about 6 dB below its minimum P1dB of +20 dBm and 8 dB below the typical +22.4 dBm. Keep the pad before the DSA at 0 dB. A 3 dB pad there would drop the hardware maximum below +8 dBm at 1.7–2 GHz.</li>
+    <li><b>Safe at power-up.</b> In serial mode the PE43711 powers up at 31.75 dB, so port 1 sits near −20 dBm until the firmware writes a value. The firmware applies a per-frequency calibration table and refuses settings above +8 dBm at P1.</li>
+    <li><b>Harmonic rejection, filters only, at the worst band edge.</b>
+      <ul>
+        <li>Band A, f0 = 1.0 GHz: H2 is rejected by 2×28.7 + 4 ≈ 61 dB. This is the weakest point. Starting band A at 1.05 GHz adds roughly 10 dB per LFCN.</li>
+        <li>Band C, f0 = 1.7 GHz: H2 at 3.4 GHz is rejected by about 2×30 + 12 ≈ 72 dB.</li>
+        <li>H3 is rejected by more than 90 dB in every band.</li>
+        <li>In practice, leakage on the board around the filter bank will limit the result first, probably at 60–70 dB.</li>
+      </ul></li>
+  </ul>
+  <div class="two">
+    <div class="tbl"><table>
+      <thead><tr><th>Tickle at DUT (DSAs at 0 dB)</th><th class="num">1 GHz</th><th class="num">2 GHz</th><th class="num">4 GHz</th><th class="num">6 GHz</th></tr></thead>
+      <tbody>
+        <tr><td>PLL-B, 3 dB pad</td><td class="num">+2.0</td><td class="num">+2.0</td><td class="num">+2.0</td><td class="num">+2.0</td></tr>
+        <tr><td>DSA2 + DSA3</td><td class="num">−1.2</td><td class="num">−1.2</td><td class="num">−2.8</td><td class="num">−2.8</td></tr>
+        <tr><td>SW3 + feed trace</td><td class="num">−2.2</td><td class="num">−2.3</td><td class="num">−4.3</td><td class="num">−4.5</td></tr>
+        <tr><td>INJ coupling (18.4 / 13.6 / 10 / 10)</td><td class="num">−20.6</td><td class="num">−15.9</td><td class="num">−14.3</td><td class="num">−14.5</td></tr>
+        <tr><td>DDC mainline, trace, SMA</td><td class="num"><b>−20.9</b></td><td class="num"><b>−16.4</b></td><td class="num"><b>−15.0</b></td><td class="num"><b>−15.4</b></td></tr>
+        <tr><td>Minimum (DSAs at 63.5 dB)</td><td class="num">−84</td><td class="num">−80</td><td class="num">−79</td><td class="num">−79</td></tr>
+      </tbody>
+    </table></div>
+    <div class="tbl"><table>
+      <thead><tr><th>At the receiver SMA (0 dB pads)</th><th class="num">f0 = 1 GHz</th><th class="num">f0 = 2 GHz</th></tr></thead>
+      <tbody>
+        <tr><td>Coupling, SCBD-16 at f0</td><td class="num">24.9 dB</td><td class="num">19.7 dB</td></tr>
+        <tr><td>a1 with +8 dBm at P1</td><td class="num">−16.9</td><td class="num">−11.7</td></tr>
+        <tr><td>b1 with DUT |S11| = −10 dB</td><td class="num">−26.9</td><td class="num">−21.7</td></tr>
+        <tr><td>b2 with DUT out +15 dBm</td><td class="num">−9.9</td><td class="num">−4.7</td></tr>
+        <tr><td>b2 at 2f0, H2 −30 dBc (coupling at 2f0)</td><td class="num">−34.7</td><td class="num">−31.1</td></tr>
+        <tr><td>a2 (load return loss ≥ 20 dB)</td><td class="num">≈ −30</td><td class="num">≈ −25</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <p class="cap">The tickle at f0 into port 2 is the weakest case, because the SCBD-10 couples only 18.4 dB at 1 GHz. If extraction needs more, fit the optional PHA-1+ booster (U11) in the tickle chain for about +14 dB.</p>
+</section>
+
+
+<section>
+  <h2><span class="tag">03</span>Schematics</h2>
+  <p class="prose">These are component-level sheets. Pins are shown by their datasheet function names; take pin numbers from each part's footprint drawing. The only pin numbers given are the PHA-1+ SOT-89 pins, which the datasheet states. Reference designators match the BOM.</p>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <g id="s-gnd"><path d="M0 0V3M-7 3H7M-4.5 7H4.5M-2 11H2" fill="none" stroke="currentColor" stroke-width="1.3"/></g>
+      <g id="s-capH"><path d="M-12 0H-3M-3 -9V9M3 -9V9M3 0H12" fill="none" stroke="currentColor" stroke-width="1.3"/></g>
+      <g id="s-capV"><path d="M0 0V10M-9 10H9M-9 14H9M0 14V24" fill="none" stroke="currentColor" stroke-width="1.3"/></g>
+      <g id="s-resH"><path d="M-15 0H-10M-10 -4.5H10V4.5H-10ZM10 0H15" fill="none" stroke="currentColor" stroke-width="1.3"/></g>
+      <g id="s-resV"><path d="M0 0V5M-4.5 5H4.5V23H-4.5ZM0 23V28" fill="none" stroke="currentColor" stroke-width="1.3"/></g>
+      <g id="s-ind"><path d="M0 0V3a4.5 4.5 0 0 1 0 6a4.5 4.5 0 0 1 0 6a4.5 4.5 0 0 1 0 6a4.5 4.5 0 0 1 0 6V30" fill="none" stroke="currentColor" stroke-width="1.3"/></g>
+      <g id="s-sma"><circle r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle r="2" fill="currentColor"/></g>
+    </defs>
+  </svg>
+
+  <h3>Sheet A · Large-signal source (PLL-A → band filters)</h3>
+  <div class="fig">
+<svg class="sch" viewBox="0 0 1060 340" style="color:var(--ink)" role="img" aria-label="Schematic sheet A">
+  <use href="#s-sma" x="40" y="170"/>
+  <text class="t-b" x="40" y="150" text-anchor="middle">J1</text>
+  <text class="t-xs" x="40" y="194" text-anchor="middle">PLL-A in</text>
+  <path class="w" d="M46.5 170H58"/>
+  <use href="#s-capH" x="70" y="170"/><text class="t-xs" x="70" y="154" text-anchor="middle">C1 22p</text>
+  <path class="w" d="M82 170H105M135 170H170"/>
+  <use href="#s-resV" x="92" y="170"/><use href="#s-gnd" x="92" y="198"/>
+  <use href="#s-resH" x="120" y="170"/>
+  <use href="#s-resV" x="148" y="170"/><use href="#s-gnd" x="148" y="198"/>
+  <circle class="dot" cx="92" cy="170" r="2.2"/><circle class="dot" cx="148" cy="170" r="2.2"/>
+  <text class="t-xs" x="120" y="156" text-anchor="middle">R1–R3 π</text>
+  <text class="t-xs" x="120" y="232" text-anchor="middle">0 Ω / DNP</text>
+  <!-- U1 -->
+  <rect class="blk" x="170" y="130" width="100" height="80"/>
+  <text class="t-b" x="220" y="150" text-anchor="middle">U1 DSA1</text>
+  <text class="t-xs" x="220" y="163" text-anchor="middle">PE43711B-Z</text>
+  <text class="t-xs" x="174" y="182">RF1</text><text class="t-xs" x="266" y="182" text-anchor="end">RF2</text>
+  <path class="w" d="M220 130V80M220 95H255"/><use href="#s-capV" x="255" y="95"/><use href="#s-gnd" x="255" y="119"/>
+  <text class="t-xs" x="220" y="74" text-anchor="middle">+3V3</text><text class="t-xs" x="262" y="104">100p‖1µ</text>
+  <path class="w" d="M185 210V228M205 210V228M225 210V228M250 210V228"/>
+  <text class="t-xs" x="185" y="240" text-anchor="middle">SI</text><text class="t-xs" x="205" y="252" text-anchor="middle">CLK</text>
+  <text class="t-xs" x="225" y="240" text-anchor="middle">LE</text><text class="t-xs" x="250" y="252" text-anchor="middle">P/S</text>
+  <text class="t-xs" x="218" y="270" text-anchor="middle">SDI · SCK · LE1 · serial mode</text>
+  <!-- C2, U2 -->
+  <path class="w" d="M270 170H285"/><use href="#s-capH" x="297" y="170"/><text class="t-xs" x="297" y="154" text-anchor="middle">C2 22p</text>
+  <path class="w" d="M309 170H325"/>
+  <path class="blk" d="M325 140V200L385 170Z"/>
+  <text class="t-s" x="347" y="174" text-anchor="middle">U2</text>
+  <text class="t-xs" x="318" y="162" text-anchor="end">1</text><text class="t-xs" x="392" y="162">3</text>
+  <path class="w" d="M352 186V205"/><use href="#s-gnd" x="352" y="205"/><text class="t-xs" x="360" y="200">2 (tab)</text>
+  <text class="t-xs" x="352" y="236" text-anchor="middle">PHA-1+ (SOT-89)</text>
+  <path class="w" d="M385 170H428"/><circle class="dot" cx="405" cy="170" r="2.2"/>
+  <path class="w" d="M405 170V150"/><use href="#s-ind" x="405" y="120"/><path class="w" d="M405 120V80M405 98H440"/>
+  <use href="#s-capV" x="440" y="98"/><use href="#s-gnd" x="440" y="122"/>
+  <text class="t-xs" x="398" y="138" text-anchor="end">L1 TCCH-80+</text>
+  <text class="t-xs" x="405" y="74" text-anchor="middle">+5V_RF</text><text class="t-xs" x="447" y="94">C4 100p‖10n‖1µ</text>
+  <use href="#s-capH" x="440" y="170"/><text class="t-xs" x="440" y="194" text-anchor="middle">C3 22p</text>
+  <path class="w" d="M452 170H470"/>
+  <!-- SW1 -->
+  <rect class="blk" x="470" y="66" width="70" height="214"/>
+  <text class="t-b" x="505" y="56" text-anchor="middle">U3 SW1</text>
+  <text class="t-xs" x="505" y="44" text-anchor="middle">PE42441E-Z</text>
+  <text class="t-xs" x="474" y="174">RFC</text>
+  <text class="t-xs" x="536" y="94" text-anchor="end">RF1</text><text class="t-xs" x="536" y="144" text-anchor="end">RF2</text>
+  <text class="t-xs" x="536" y="194" text-anchor="end">RF3</text><text class="t-xs" x="536" y="244" text-anchor="end">RF4</text>
+  <path class="w" d="M485 280V294M505 280V294M527 280V294"/>
+  <text class="t-xs" x="485" y="306" text-anchor="middle">V1</text><text class="t-xs" x="505" y="318" text-anchor="middle">V2</text><text class="t-xs" x="527" y="306" text-anchor="middle">VDD</text>
+  <!-- bands -->
+  <g>
+    <path class="w" d="M540 90H565M635 90H650M720 90H735M815 90H840"/>
+    <rect class="blk" x="565" y="78" width="70" height="24"/><text class="t-xs" x="600" y="94" text-anchor="middle" style="fill:var(--ink)">LFCN-1400+</text>
+    <rect class="blk" x="650" y="78" width="70" height="24"/><text class="t-xs" x="685" y="94" text-anchor="middle" style="fill:var(--ink)">LFCN-1400+</text>
+    <rect class="blk2" x="735" y="78" width="80" height="24"/><text class="t-xs" x="775" y="94" text-anchor="middle" style="fill:var(--ink)">XLF-132H+</text>
+    <text class="t-xs" x="690" y="72" text-anchor="middle">FL1a · FL1b · FL1c</text>
+    <text class="t-xs" x="690" y="116" text-anchor="middle">band A 1.00–1.30 GHz</text>
+
+    <path class="w" d="M540 140H565M635 140H650M720 140H735M815 140H840"/>
+    <rect class="blk" x="565" y="128" width="70" height="24"/><text class="t-xs" x="600" y="144" text-anchor="middle" style="fill:var(--ink)">LFCN-1700+</text>
+    <rect class="blk" x="650" y="128" width="70" height="24"/><text class="t-xs" x="685" y="144" text-anchor="middle" style="fill:var(--ink)">LFCN-1700+</text>
+    <rect class="blk2" x="735" y="128" width="80" height="24"/><text class="t-xs" x="775" y="144" text-anchor="middle" style="fill:var(--ink)">XLF-172H+</text>
+    <text class="t-xs" x="690" y="166" text-anchor="middle">band B 1.30–1.70 GHz (FL2a–c)</text>
+
+    <path class="w" d="M540 190H565M635 190H650M720 190H735M815 190H840"/>
+    <rect class="blk" x="565" y="178" width="70" height="24"/><text class="t-xs" x="600" y="194" text-anchor="middle" style="fill:var(--ink)">LFCN-2250+</text>
+    <rect class="blk" x="650" y="178" width="70" height="24"/><text class="t-xs" x="685" y="194" text-anchor="middle" style="fill:var(--ink)">LFCN-2250+</text>
+    <rect class="blk2" x="735" y="178" width="80" height="24"/><text class="t-xs" x="775" y="194" text-anchor="middle" style="fill:var(--ink)">XLF-172H+</text>
+    <text class="t-xs" x="690" y="216" text-anchor="middle">band C 1.70–2.00 GHz (FL3a–c)</text>
+
+    <path class="w" d="M540 240H840"/>
+    <text class="t-xs" x="690" y="234" text-anchor="middle">bypass: 50 Ω GCPW line</text>
+    <text class="t-xs" x="775" y="258" text-anchor="middle">shaded = absorptive, DUT side</text>
+  </g>
+  <!-- SW2 -->
+  <rect class="blk" x="840" y="66" width="70" height="214"/>
+  <text class="t-b" x="875" y="56" text-anchor="middle">U4 SW2</text>
+  <text class="t-xs" x="875" y="44" text-anchor="middle">PE42441E-Z</text>
+  <text class="t-xs" x="906" y="174" text-anchor="end">RFC</text>
+  <text class="t-xs" x="844" y="94">RF1</text><text class="t-xs" x="844" y="144">RF2</text><text class="t-xs" x="844" y="194">RF3</text><text class="t-xs" x="844" y="244">RF4</text>
+  <path class="w" d="M855 280V294M875 280V294M897 280V294"/>
+  <text class="t-xs" x="855" y="306" text-anchor="middle">V1</text><text class="t-xs" x="875" y="318" text-anchor="middle">V2</text><text class="t-xs" x="897" y="306" text-anchor="middle">VDD</text>
+  <text class="t-xs" x="690" y="300" text-anchor="middle">V1/V2 of U3 and U4 → BAND_V1 / BAND_V2 (tied); VDD → +3V3, 100 pF at each pin</text>
+  <path class="ls" d="M910 170H990" style="stroke-width:1.6"/>
+  <path class="w" d="M984 165L992 170L984 175"/>
+  <text class="t-xs" x="950" y="160" text-anchor="middle">RF_P1</text>
+  <text class="t-xs" x="950" y="190" text-anchor="middle">→ sheet B</text>
+</svg>
+  </div>
+  <p class="cap">Fit R1–R3 as a 0 Ω series resistor with the shunts not fitted, unless the PLL needs a better match. The PE42441 throws are absorptive, so the two unselected bands are terminated at both ends. The XLF footprint faces SW2. Keep the two LFCNs in each band at least about 2 mm apart on a straight 50 Ω line, so their reflective stopbands don't form a resonant cavity.</p>
+
+  <h3>Sheet B · Tickle injection, wave sampling, ports</h3>
+  <div class="fig">
+<svg class="sch" viewBox="0 0 1060 470" style="color:var(--ink)" role="img" aria-label="Schematic sheet B">
+  <!-- Port 1 row y=130 -->
+  <text class="t-xs" x="24" y="122">RF_P1 (from SW2)</text>
+  <path class="ls" d="M24 130H180" style="stroke-width:1.6"/>
+  <rect class="blk" x="180" y="100" width="150" height="58"/>
+  <text class="t-b" x="255" y="118" text-anchor="middle">U5 INJ1</text>
+  <text class="t-xs" x="255" y="131" text-anchor="middle">SCBD-10-63HP+</text>
+  <text class="t-xs" x="184" y="126">IN</text><text class="t-xs" x="326" y="126" text-anchor="end">OUT</text>
+  <text class="t-xs" x="210" y="153" text-anchor="middle">CPL-F</text><text class="t-xs" x="300" y="153" text-anchor="middle">CPL-R</text>
+  <path class="w" d="M210 158V180"/><use href="#s-resV" x="210" y="180"/><use href="#s-gnd" x="210" y="208"/>
+  <text class="t-xs" x="220" y="198">2×100 Ω ∥</text>
+  <path class="tk" d="M300 158V214" style="stroke-width:1.6"/>
+  <text class="t-xs" x="300" y="228" text-anchor="middle" style="fill:var(--mask)">TKL_P1 ← SW3</text>
+  <path class="ls" d="M330 130H420" style="stroke-width:1.6"/>
+  <rect class="blk" x="420" y="100" width="150" height="58"/>
+  <text class="t-b" x="495" y="138" text-anchor="middle">U6 DDC1</text>
+  <text class="t-xs" x="495" y="151" text-anchor="middle">SCBD-16-63HP+</text>
+  <text class="t-xs" x="424" y="126">IN</text><text class="t-xs" x="566" y="126" text-anchor="end">OUT</text>
+  <text class="t-xs" x="450" y="112" text-anchor="middle">CPL-F</text><text class="t-xs" x="540" y="112" text-anchor="middle">CPL-R</text>
+  <path class="rx" d="M450 100V82M450 62V42M540 100V82M540 62V42"/>
+  <rect class="blk" x="438" y="62" width="24" height="20"/><text class="t-xs" x="450" y="76" text-anchor="middle">π</text>
+  <rect class="blk" x="528" y="62" width="24" height="20"/><text class="t-xs" x="540" y="76" text-anchor="middle">π</text>
+  <use href="#s-sma" x="450" y="34"/><use href="#s-sma" x="540" y="34"/>
+  <text class="t-b" x="436" y="38" text-anchor="end" style="fill:var(--rx)">J7 a1</text>
+  <text class="t-b" x="554" y="38" style="fill:var(--rx)">J8 b1</text>
+  <text class="t-xs" x="495" y="58" text-anchor="middle">R7–R12</text>
+  <path class="ls" d="M570 130H650" style="stroke-width:1.6"/>
+  <use href="#s-sma" x="656" y="130"/><text class="t-b" x="656" y="112" text-anchor="middle">J2 P1</text>
+  <path class="off" d="M663 130H730"/>
+
+  <!-- DUT -->
+  <rect class="blk2" x="730" y="100" width="80" height="280" rx="4"/>
+  <text class="t-h" x="770" y="244" text-anchor="middle">DUT</text>
+  <text class="t-xs" x="770" y="134" text-anchor="middle">in</text><text class="t-xs" x="770" y="354" text-anchor="middle">out</text>
+
+  <!-- Port 2 row y=350 -->
+  <path class="off" d="M663 350H730"/>
+  <use href="#s-sma" x="656" y="350"/><text class="t-b" x="656" y="378" text-anchor="middle">J6 P2</text>
+  <path class="ls" d="M650 350H570" style="stroke-width:1.6"/>
+  <rect class="blk" x="420" y="320" width="150" height="58"/>
+  <text class="t-b" x="495" y="338" text-anchor="middle">U8 DDC2</text>
+  <text class="t-xs" x="495" y="351" text-anchor="middle">SCBD-16-63HP+</text>
+  <text class="t-xs" x="424" y="346">OUT</text><text class="t-xs" x="566" y="346" text-anchor="end">IN</text>
+  <text class="t-xs" x="450" y="373" text-anchor="middle">CPL-R</text><text class="t-xs" x="540" y="373" text-anchor="middle">CPL-F</text>
+  <path class="rx" d="M450 378V398M450 418V436M540 378V398M540 418V436"/>
+  <rect class="blk" x="438" y="398" width="24" height="20"/><text class="t-xs" x="450" y="412" text-anchor="middle">π</text>
+  <rect class="blk" x="528" y="398" width="24" height="20"/><text class="t-xs" x="540" y="412" text-anchor="middle">π</text>
+  <use href="#s-sma" x="450" y="444"/><use href="#s-sma" x="540" y="444"/>
+  <text class="t-b" x="436" y="448" text-anchor="end" style="fill:var(--rx)">J9 a2</text>
+  <text class="t-b" x="554" y="448" style="fill:var(--rx)">J10 b2</text>
+  <text class="t-xs" x="495" y="430" text-anchor="middle">R13–R18</text>
+  <path class="ls" d="M420 350H330" style="stroke-width:1.6"/>
+  <rect class="blk" x="180" y="320" width="150" height="58"/>
+  <text class="t-b" x="255" y="358" text-anchor="middle">U7 INJ2</text>
+  <text class="t-xs" x="255" y="371" text-anchor="middle">SCBD-10-63HP+</text>
+  <text class="t-xs" x="184" y="346">IN</text><text class="t-xs" x="326" y="346" text-anchor="end">OUT</text>
+  <text class="t-xs" x="210" y="333" text-anchor="middle">CPL-F</text><text class="t-xs" x="300" y="333" text-anchor="middle">CPL-R</text>
+  <path class="w" d="M210 320V298"/><use href="#s-resV" x="210" y="270"/><use href="#s-gnd" x="210" y="270" transform="rotate(180 210 270)"/>
+  <text class="t-xs" x="220" y="290">2×100 Ω ∥</text>
+  <path class="tk" d="M300 320V262" style="stroke-width:1.6"/>
+  <text class="t-xs" x="300" y="254" text-anchor="middle" style="fill:var(--mask)">TKL_P2 ← SW3</text>
+  <path class="ls" d="M180 350H130" style="stroke-width:1.6"/>
+  <rect class="blk" x="80" y="338" width="50" height="24"/><text class="t-xs" x="105" y="354" text-anchor="middle" style="fill:var(--ink)">10 dB</text>
+  <text class="t-xs" x="105" y="378" text-anchor="middle">AT1 RCAT-10+</text>
+  <path class="ls" d="M80 350H47" style="stroke-width:1.6"/>
+  <use href="#s-sma" x="40" y="350"/><text class="t-b" x="40" y="330" text-anchor="middle">J5</text>
+  <text class="t-xs" x="40" y="396" text-anchor="middle">LOAD: 50 Ω cap or SA</text>
+
+  <!-- notes -->
+  <text class="t-xs" x="840" y="120">Coupled-port convention:</text>
+  <text class="t-xs" x="840" y="136">CPL-F samples the IN→OUT wave,</text>
+  <text class="t-xs" x="840" y="152">CPL-R samples the OUT→IN wave.</text>
+  <text class="t-xs" x="840" y="176">By reciprocity, a tone fed into</text>
+  <text class="t-xs" x="840" y="192">CPL-R exits at OUT, toward the DUT.</text>
+  <text class="t-xs" x="840" y="216">Check the SCBD pin map for which</text>
+  <text class="t-xs" x="840" y="232">coupled pin is which before layout.</text>
+  <text class="t-xs" x="840" y="264">π pads: 0402 thin film.</text>
+  <text class="t-xs" x="840" y="280">Default 6 dB (37.4 Ω series,</text>
+  <text class="t-xs" x="840" y="296">150 Ω shunts), so each coupled</text>
+  <text class="t-xs" x="840" y="312">port sees ≥ 12 dB return loss</text>
+  <text class="t-xs" x="840" y="328">even with its SMA left open.</text>
+</svg>
+  </div>
+  <p class="cap">DDC2 is mounted with IN facing the DUT, so CPL-F gives b2 (the wave leaving the DUT) and CPL-R gives a2. The 10 dB pad AT1 means the DUT output sees at least 20 dB return loss at every harmonic, even if J5 is left open. J5 doubles as a monitor port for checking against the FieldFox SA.</p>
+
+  <h3>Sheet C · Tickle source (PLL-B → port selector)</h3>
+  <div class="fig">
+<svg class="sch" viewBox="0 0 1060 300" style="color:var(--ink)" role="img" aria-label="Schematic sheet C">
+  <use href="#s-sma" x="40" y="150"/><text class="t-b" x="40" y="130" text-anchor="middle">J3</text>
+  <text class="t-xs" x="40" y="174" text-anchor="middle">PLL-B in</text>
+  <path class="w" d="M46.5 150H58"/><use href="#s-capH" x="70" y="150"/><text class="t-xs" x="70" y="134" text-anchor="middle">C5 22p</text>
+  <path class="w" d="M82 150H105M135 150H170"/>
+  <use href="#s-resV" x="92" y="150"/><use href="#s-gnd" x="92" y="178"/>
+  <use href="#s-resH" x="120" y="150"/>
+  <use href="#s-resV" x="148" y="150"/><use href="#s-gnd" x="148" y="178"/>
+  <circle class="dot" cx="92" cy="150" r="2.2"/><circle class="dot" cx="148" cy="150" r="2.2"/>
+  <text class="t-xs" x="120" y="136" text-anchor="middle">R4–R6 3 dB</text>
+  <text class="t-xs" x="120" y="212" text-anchor="middle">292 / 17.6 / 292 Ω</text>
+  <rect class="blk" x="170" y="110" width="90" height="80"/>
+  <text class="t-b" x="215" y="132" text-anchor="middle">U9 DSA2</text><text class="t-xs" x="215" y="145" text-anchor="middle">PE43711B-Z</text>
+  <path class="w" d="M260 150H290"/>
+  <rect class="blk" x="290" y="110" width="90" height="80"/>
+  <text class="t-b" x="335" y="132" text-anchor="middle">U10 DSA3</text><text class="t-xs" x="335" y="145" text-anchor="middle">PE43711B-Z</text>
+  <path class="w" d="M195 190V206M215 190V206M235 190V206M315 190V206M335 190V206M355 190V206"/>
+  <text class="t-xs" x="275" y="222" text-anchor="middle">SI · CLK shared with U1; LE2 → U9, LE3 → U10</text>
+  <path class="w" d="M380 150H460M490 150H560"/>
+  <rect x="405" y="96" width="140" height="124" fill="none" stroke="var(--muted)" stroke-dasharray="4 3"/>
+  <text class="t-xs" x="475" y="90" text-anchor="middle">optional booster</text>
+  <use href="#s-resH" x="475" y="150"/><text class="t-xs" x="475" y="136" text-anchor="middle">R10 0 Ω (fit)</text>
+  <path class="off" d="M420 150V190H445M505 190H530V150"/>
+  <path class="blk" d="M445 175V205L475 190Z" style="stroke-dasharray:3 2"/>
+  <text class="t-xs" x="475" y="214" text-anchor="middle">U11 PHA-1+, L2, C6/C7 (DNP)</text>
+  <rect class="blk" x="560" y="50" width="70" height="200"/>
+  <text class="t-b" x="595" y="40" text-anchor="middle">U12 SW3</text>
+  <text class="t-xs" x="595" y="28" text-anchor="middle">PE42441E-Z</text>
+  <text class="t-xs" x="564" y="154">RFC</text>
+  <text class="t-xs" x="626" y="84" text-anchor="end">RF1</text><text class="t-xs" x="626" y="129" text-anchor="end">RF2</text>
+  <text class="t-xs" x="626" y="179" text-anchor="end">RF3</text><text class="t-xs" x="626" y="224" text-anchor="end">RF4</text>
+  <path class="tk" d="M630 80H760M630 125H760" style="stroke-width:1.6"/>
+  <text class="t-xs" x="768" y="84" style="fill:var(--mask)">TKL_P1 → INJ1 CPL-R (sheet B)</text>
+  <text class="t-xs" x="768" y="129" style="fill:var(--mask)">TKL_P2 → INJ2 CPL-R (sheet B)</text>
+  <path class="w" d="M630 175H754"/><circle class="conn" cx="760" cy="175" r="5"/>
+  <text class="t-xs" x="772" y="179">J4 AUX / cal (U.FL)</text>
+  <path class="w" d="M630 220H700"/><use href="#s-resV" x="700" y="220"/><use href="#s-gnd" x="700" y="248"/>
+  <text class="t-xs" x="712" y="240">R19/R20 2×100 Ω ∥ (tickle off)</text>
+  <path class="w" d="M575 250V264M595 250V264M615 250V264"/>
+  <text class="t-xs" x="595" y="280" text-anchor="middle">TKL_V1 · TKL_V2 · +3V3</text>
+</svg>
+  </div>
+  <p class="cap">The two DSAs give 63.5 dB of tickle range. The PE43711 is 0.25 dB monotonic only up to 4 GHz (1 dB at 4–6 GHz), so the tickle level gets its own calibration table. The booster footprint sits in parallel with R10. Fit U11 and remove R10 only if the port-2 tickle at f0 turns out too weak.</p>
+
+  <h3>Sheet D · Power and control</h3>
+  <div class="two">
+    <div class="tbl"><table>
+      <thead><tr><th>J11 pin</th><th>Net</th><th>J11 pin</th><th>Net</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>VIN 6–7 V</td><td>2</td><td>VIN 6–7 V</td></tr>
+        <tr><td>3</td><td>GND</td><td>4</td><td>GND</td></tr>
+        <tr><td>5</td><td>SDI (all DSAs)</td><td>6</td><td>GND</td></tr>
+        <tr><td>7</td><td>SCK (all DSAs)</td><td>8</td><td>GND</td></tr>
+        <tr><td>9</td><td>LE1 → U1</td><td>10</td><td>LE2 → U9</td></tr>
+        <tr><td>11</td><td>LE3 → U10</td><td>12</td><td>GND</td></tr>
+        <tr><td>13</td><td>BAND_V1 → U3, U4</td><td>14</td><td>BAND_V2 → U3, U4</td></tr>
+        <tr><td>15</td><td>TKL_V1 → U12</td><td>16</td><td>TKL_V2 → U12</td></tr>
+        <tr><td>17</td><td>PG (rails good)</td><td>18</td><td>GND</td></tr>
+        <tr><td>19</td><td>+3V3 out (logic ref)</td><td>20</td><td>GND</td></tr>
+      </tbody>
+    </table></div>
+    <div class="prose" style="display:flex;flex-direction:column;gap:8px">
+      <p><b>+5V_RF:</b> an LT3045 (500 mA, ultra-low noise) feeds U2, plus U11 if fitted. It draws 146 mA typ and 180 mA max per PHA-1+. Keep VIN at 6–7 V, because at 12 V the LDO would dissipate about 1.3 W per amplifier. Use a ferrite bead and 10 µF at each amplifier.</p>
+      <p><b>+3V3:</b> an LT3042 (200 mA) feeds the DSAs (150 µA each) and the switches. The PE42441 needs 3.0–3.55 V, which sets the rail voltage.</p>
+      <p><b>Logic:</b> 3.3 V CMOS. Each control line gets 100 Ω in series and 100 pF to ground next to its RF IC, to keep MCU edges out of the RF.</p>
+      <p><b>Mode straps:</b> tie the PE43711 P/S pin for serial mode, and pull LE low with 10 kΩ so the DSAs stay at 31.75 dB until the MCU loads them. Do not use direct-parallel mode with floating pins: it powers up at minimum attenuation.</p>
+    </div>
+  </div>
+</section>
+
+
+<section>
+  <h2><span class="tag">04</span>Bill of materials</h2>
+  <p class="prose">Specs below were checked against the datasheets, and prices are Mini-Circuits direct at qty 20 unless noted. Rows marked "my pick" (the LDOs, capacitor values, thin-film resistors) were not part of the datasheet check. The parts with verified prices come to about <b>$220 per board</b>, plus XLF-132H+, connectors, shield cans and the PCB.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Ref</th><th>Part</th><th>Maker</th><th>Qty</th><th>Key specs</th><th>Pkg</th><th class="num">Unit $</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr class="grp"><td colspan="8">Level control and gain</td></tr>
+      <tr><td>U1, U9, U10</td><td class="pn">PE43711B-Z</td><td>pSemi (Murata)</td><td>3</td><td>9 kHz–6 GHz; 31.75 dB in 0.25 dB steps; IL 1.6 dB (≤2.2 GHz), 2.4 dB (4–6 GHz); IIP3 +56 dBm; 2.3–5.5 V, serial or parallel</td><td>QFN-24 4×4</td><td class="num">1.7–4</td><td>Powers up at 31.75 dB in serial mode. Alt: ADI HMC1119LP4ME.</td></tr>
+      <tr><td>U2 (U11 DNP)</td><td class="pn">PHA-1+</td><td>Mini-Circuits</td><td>1 (+1)</td><td>0.05–6 GHz; 13.5 dB at 2 GHz; P1dB +22.4 typ, +20.0 min; OIP3 +42 dBm; 5 V, 146 mA</td><td>SOT-89</td><td class="num">2.62</td><td>No bias resistor needed. Mini-Circuits offers free X-parameters for it.</td></tr>
+      <tr><td>L1 (L2)</td><td class="pn">TCCH-80+</td><td>Mini-Circuits</td><td>1 (+1)</td><td>50–8200 MHz RF choke, 200 mA operating</td><td>SMT</td><td class="num">4.76</td><td>The common ADCH-80A+ is rated only 100 mA, too low for the PHA-1+.</td></tr>
+      <tr class="grp"><td colspan="8">Switching and harmonic filters</td></tr>
+      <tr><td>U3, U4, U12</td><td class="pn">PE42441E-Z</td><td>pSemi (Murata)</td><td>3</td><td>SP4T absorptive, 10 MHz–8 GHz; IL 0.8 dB at 2 GHz, 1.0 dB at 6 GHz; isolation 45/39 dB; P0.1dB +31 dBm; IIP3 +58 dBm; 3.0–3.55 V</td><td>LGA-32 5×5</td><td class="num">≈9</td><td>Alt: ADI ADRF5040 (needs ±3.3 V).</td></tr>
+      <tr><td>FL1a, FL1b</td><td class="pn">LFCN-1400+</td><td>Mini-Circuits</td><td>2</td><td>DC–1.4 GHz; 28.7 dB at 2.0 GHz; 35–39 dB at 2.05–3 GHz</td><td>1206 LTCC</td><td class="num">4.32</td><td>Band A</td></tr>
+      <tr><td>FL2a, FL2b</td><td class="pn">LFCN-1700+</td><td>Mini-Circuits</td><td>2</td><td>DC–1.7 GHz; 45–51 dB at 2.6–3.4 GHz</td><td>1206 LTCC</td><td class="num">2.99</td><td>Band B</td></tr>
+      <tr><td>FL3a, FL3b</td><td class="pn">LFCN-2250+</td><td>Mini-Circuits</td><td>2</td><td>DC–2.2 GHz; IL 0.51 dB at 2.0 GHz; ≥30 dB typ at 3–5 GHz</td><td>1206 LTCC</td><td class="num">2.99</td><td>Band C. Avoid LFCN-2000+, which gives only ~20 dB at 4.2–4.6 GHz.</td></tr>
+      <tr><td>FL1c</td><td class="pn">XLF-132H+</td><td>Mini-Circuits</td><td>1</td><td>Reflectionless LPF, DC–1.3 GHz; IL 1.8 typ, 2.4 at 1.3 GHz; ~48 dB at 3.9 GHz; stopband return loss ~18 dB</td><td>QFN 4×4</td><td class="num">?</td><td>Price not checked.</td></tr>
+      <tr><td>FL2c, FL3c</td><td class="pn">XLF-172H+</td><td>Mini-Circuits</td><td>2</td><td>Reflectionless LPF, DC–2.0 GHz; IL 1.7 typ, 2.45 at 2.0 GHz; 47 dB typ at 3.8–11 GHz</td><td>QFN 4×4</td><td class="num">15.71</td><td>Used in both band B and band C.</td></tr>
+      <tr class="grp"><td colspan="8">Couplers, pads, terminations</td></tr>
+      <tr><td>U6, U8</td><td class="pn">SCBD-16-63HP+</td><td>Mini-Circuits</td><td>2</td><td>50–6000 MHz bidirectional; coupling 24.9 / 19.7 / 16.1 / 16.6 dB at 1 / 2 / 4.2 / 6 GHz; directivity 18–30 dB typ (min 20 to 2 GHz, 13 at 4.2–6 GHz); mainline 0.06–0.39 dB</td><td>17.8×8.1 mm</td><td class="num">25.99</td><td><b>Out of stock at Mini-Circuits and DigiKey, restock 12/11/2026.</b> Order now.</td></tr>
+      <tr><td>U5, U7</td><td class="pn">SCBD-10-63HP+</td><td>Mini-Circuits</td><td>2</td><td>50–6000 MHz; coupling 18.4 / 13.6 / ~10 dB at 1.1 / 2.1 / 3.5–6 GHz; mainline 0.5 dB (≤3.5 GHz), 0.9 dB (3.5–6 GHz)</td><td>17.8×8.1 mm</td><td class="num">25.99</td><td>Tickle injection. Stocked.</td></tr>
+      <tr><td>AT1</td><td class="pn">RCAT-10+</td><td>Mini-Circuits</td><td>1</td><td>10 dB, DC–20 GHz, 2 W</td><td>2.25 mm sq.</td><td class="num">14.08</td><td>Port-2 load pad.</td></tr>
+      <tr><td>R1–R20</td><td>0402 thin-film resistors</td><td>e.g. Vishay FC0402</td><td>~24</td><td>π pads (37.4 / 150 Ω for 6 dB; 17.6 / 292 Ω for 3 dB), 2×100 Ω terminations, 0 Ω links</td><td>0402</td><td class="num">—</td><td>my pick</td></tr>
+      <tr><td>C1–C5</td><td>22 pF C0G, high-Q</td><td>e.g. Murata GJM15</td><td>5</td><td>DC blocks. Check that the self-resonance stays clear of 1–6 GHz.</td><td>0402</td><td class="num">—</td><td>my pick</td></tr>
+      <tr class="grp"><td colspan="8">Connectors, power, mechanics</td></tr>
+      <tr><td>J1–J3, J5–J10</td><td class="pn">73251-1150</td><td>Molex</td><td>9</td><td>Edge-launch SMA jack, 18 GHz, 1.60 mm board</td><td>edge</td><td class="num">—</td><td>Use the vendor's launch footprint. Alt: Cinch 142-0761-881.</td></tr>
+      <tr><td>J4</td><td class="pn">U.FL-R-SMT-1(10)</td><td>Hirose</td><td>1</td><td>DC–6 GHz</td><td>SMT</td><td class="num">—</td><td>Tickle AUX port. 6 GHz is its limit, which is fine for a cal port.</td></tr>
+      <tr><td>U13</td><td class="pn">LT3045</td><td>ADI</td><td>1</td><td>+5V_RF, 500 mA, ultra-low noise</td><td>DFN-10</td><td class="num">—</td><td>my pick</td></tr>
+      <tr><td>U14</td><td class="pn">LT3042</td><td>ADI</td><td>1</td><td>+3V3, 200 mA</td><td>DFN-10</td><td class="num">—</td><td>my pick</td></tr>
+      <tr><td>J11</td><td>2×10 header, 2.54 mm</td><td>any</td><td>1</td><td>power + SPI + GPIO</td><td>TH</td><td class="num">—</td><td></td></tr>
+      <tr><td>SH1–SH4</td><td>2-piece shield frame + lid</td><td>Würth WE-SHC / Laird</td><td>4</td><td>Cans A (source), T (tickle), P1, P2</td><td>SMT</td><td class="num">—</td><td>Size them after placement.</td></tr>
+      <tr><td>(opt.)</td><td class="pn">LTC5582</td><td>ADI</td><td>0–1</td><td>RMS detector, 40 MHz–10 GHz, 57 dB range</td><td>DFN-10</td><td class="num">—</td><td>Only if you want closed-loop leveling from an extra a1 tap. Not in the drawings.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+
+<section>
+  <h2><span class="tag">05</span>Rough PCB block layout</h2>
+  <p class="prose">The board is 120 × 96 mm and has 4 layers. It has three horizontal RF lanes: port 1 on top, the tickle in the middle and port 2 at the bottom. Both DUT ports are on the right edge and both PLL inputs on the left, so no RF line ever crosses another. The receiver taps leave the couplers vertically, to edge SMAs on the top and bottom edges. On-board mixers can take over those strips in rev 1.</p>
+  <div class="fig narrow">
+<svg viewBox="-6 -8 140 116" role="img" aria-label="PCB block placement, 120 by 96 mm">
+  <rect class="board" x="0" y="0" width="120" height="96" rx="1.5"/>
+  <!-- mounting holes -->
+  <circle class="hole" cx="4" cy="4" r="1.6"/><circle class="hole" cx="116" cy="4" r="1.6"/>
+  <circle class="hole" cx="4" cy="92" r="1.6"/><circle class="hole" cx="116" cy="92" r="1.6"/>
+  <!-- dimension marks -->
+  <text class="lts" x="60" y="-3" text-anchor="middle">120 mm</text>
+  <text class="lts" x="-3" y="48" text-anchor="middle" transform="rotate(-90 -3 48)">96 mm</text>
+
+  <!-- top strip -->
+  <rect class="zone" x="8" y="2" width="44" height="12" rx=".6"/>
+  <text class="lt" x="10" y="6.3" style="font-weight:600">POWER + CONTROL</text>
+  <text class="lts" x="10" y="9.3">2×10 header: SPI, switch GPIO, 6–12 V in</text>
+  <text class="lts" x="10" y="12">LDOs: +5 V (DRV), +3.3 V (logic)</text>
+  <rect class="zone" x="70" y="2" width="40" height="12" rx=".6" style="stroke:var(--rx)"/>
+  <text class="lt" x="72" y="6.3" style="font-weight:600;fill:var(--rx)">RX ZONE (later)</text>
+  <text class="lts" x="72" y="9.3">a1, b1 → edge SMA (J7, J8) on top edge</text>
+  <text class="lts" x="72" y="12">on-board mixers go here in rev 1</text>
+
+  <!-- Port-1 lane -->
+  <rect class="zone" x="0" y="25" width="7" height="6"/><text class="lts" x="1" y="23.8">J1 PLL-A</text>
+  <rect class="can" x="9" y="17" width="57" height="23" rx=".5"/>
+  <text class="lts" x="10" y="19.4">shield can A (source)</text>
+  <path class="lsm" d="M7 28H11M15 28H17M25 28H27M33 28H36"/>
+  <rect class="zone" x="11" y="26" width="4" height="4"/><text class="lts" x="11.2" y="33">pad</text>
+  <rect class="zone" x="17" y="25" width="8" height="6"/><text class="lt" x="18" y="28.8">DSA1</text>
+  <path class="zone" d="M27 24V32L33 28Z"/><text class="lts" x="26.6" y="35">DRV+bias</text>
+  <rect class="zone" x="36" y="20.5" width="4" height="15"/><text class="lts" x="35.6" y="38.4">SW1</text>
+  <path class="lsm" d="M40 22H43M40 26H43M40 30H43M40 34H55M51 22H55M51 26H55M51 30H55"/>
+  <rect class="zone" x="43" y="20.8" width="8" height="2.4"/><rect class="zone" x="43" y="24.8" width="8" height="2.4"/><rect class="zone" x="43" y="28.8" width="8" height="2.4"/>
+  <text class="lts" x="44" y="37.6">LPF bank</text>
+  <rect class="zone" x="55" y="20.5" width="4" height="15"/><text class="lts" x="54.8" y="38.4">SW2</text>
+  <path class="lsm" d="M59 28H70.5M88.3 28H91M108.8 28H113"/>
+  <rect class="can" x="68.5" y="18" width="43" height="20" rx=".5"/>
+  <text class="lts" x="69.5" y="20.4">shield can P1 (couplers)</text>
+  <rect class="zone" x="70.5" y="23.95" width="17.8" height="8.1"/><text class="lt" x="79.4" y="28.8" text-anchor="middle">INJ1 SCBD-10</text>
+  <rect class="zone" x="91" y="23.95" width="17.8" height="8.1"/><text class="lt" x="99.9" y="28.8" text-anchor="middle">DDC1 SCBD-16</text>
+  <path class="rxm" d="M94 23.95V14M106 23.95V14"/>
+  <rect class="zone" x="113" y="25" width="7" height="6"/><text class="lt" x="113.6" y="23.8" style="font-weight:600">P1</text>
+
+  <!-- tickle lane -->
+  <rect class="zone" x="0" y="47" width="7" height="6"/><text class="lts" x="1" y="45.8">J3 PLL-B</text>
+  <rect class="can" x="9" y="42" width="52" height="16" rx=".5"/>
+  <text class="lts" x="10" y="44.4">shield can T (tickle)</text>
+  <path class="tkm" d="M7 50H11M15 50H18M26 50H29M37 50H44"/>
+  <rect class="zone" x="11" y="48" width="4" height="4"/>
+  <rect class="zone" x="18" y="47" width="8" height="6"/><text class="lt" x="18.6" y="50.8">DSA2</text>
+  <rect class="zone" x="29" y="47" width="8" height="6"/><text class="lt" x="29.6" y="50.8">DSA3</text>
+  <rect class="zone" x="44" y="45" width="5" height="10"/><text class="lts" x="43.5" y="57">SW3</text>
+  <circle class="zone" cx="55" cy="52" r="1.2"/><text class="lts" x="52.6" y="56">AUX</text>
+  <path class="tkm" d="M49 47H76V32.05M49 53H76V66.95M49 50.5H53.8"/>
+  <text class="lts" x="64" y="46">tickle feeds (GCPW, via-fenced)</text>
+
+  <!-- Port-2 lane -->
+  <path class="lsm" d="M113 71H108.8M91 71H88.3M70.5 71H66"/>
+  <rect class="can" x="68.5" y="61" width="43" height="20" rx=".5"/>
+  <text class="lts" x="69.5" y="79.4">shield can P2 (couplers)</text>
+  <rect class="zone" x="70.5" y="66.95" width="17.8" height="8.1"/><text class="lt" x="79.4" y="71.8" text-anchor="middle">INJ2 SCBD-10</text>
+  <rect class="zone" x="91" y="66.95" width="17.8" height="8.1"/><text class="lt" x="99.9" y="71.8" text-anchor="middle">DDC2 SCBD-16</text>
+  <path class="rxm" d="M94 75.05V84M106 75.05V84"/>
+  <rect class="zone" x="113" y="68" width="7" height="6"/><text class="lt" x="113.6" y="77.4" style="font-weight:600">P2</text>
+  <rect class="zone" x="58" y="68" width="8" height="6"/><text class="lts" x="58.4" y="66.8">10 dB pad</text>
+  <path class="lsm" d="M58 71H55V90"/>
+  <rect class="zone" x="52" y="90" width="6" height="6"/><text class="lts" x="44" y="94.2">J5 LOAD</text>
+
+  <!-- bottom strip -->
+  <rect class="zone" x="70" y="84" width="40" height="10" rx=".6" style="stroke:var(--rx)"/>
+  <text class="lt" x="72" y="88" style="font-weight:600;fill:var(--rx)">RX ZONE (later)</text>
+  <text class="lts" x="72" y="91.5">a2, b2 → edge SMA (J9, J10)</text>
+
+  <!-- control routing hint -->
+  <path class="ctl" d="M21 14V25M38 14V20.5M57 14V20.5M22 14Q22 16 22 40V47M33 40V47M46 40V45"/>
+  <text class="lts" x="10" y="64">control lines on L3, under the ground pours</text>
+  <text class="lts" x="10" y="66.6">(dotted); the lanes are separated by via-</text>
+  <text class="lts" x="10" y="69.2">fenced ground, 1.0 mm via pitch</text>
+</svg>
+  </div>
+  <p class="cap">The placement is to scale. The couplers are drawn at their real 17.8 × 8.1 mm size; other part outlines are only indicative. Shield cans are drawn as dashed outlines. Both DUT ports are 43 mm apart on the right edge.</p>
+  <div class="two">
+  <div class="tbl"><table>
+    <thead><tr><th>Layer</th><th>Use</th><th>50 Ω line</th></tr></thead>
+    <tbody>
+      <tr><td>L1</td><td>RF, components</td><td>GCPW. On JLC04161H-7628 (0.21 mm prepreg, εr ≈ 4.4): <b>0.36 mm trace, 0.15 mm gap</b>. On a 0.254 mm RO4350B core: 0.48 mm / 0.15 mm.</td></tr>
+      <tr><td>L2</td><td>Solid ground, no splits</td><td>RF reference plane</td></tr>
+      <tr><td>L3</td><td>Power rails, SPI, GPIO</td><td>Keep away from RF transitions</td></tr>
+      <tr><td>L4</td><td>Ground pour, slow signals</td><td>—</td></tr>
+    </tbody>
+  </table></div>
+  <ul class="prose">
+    <li>Line widths come from the standard conductor-backed CPW formula with ε<sub>eff</sub> ≈ 3.1. Confirm them with the fab's impedance calculator before ordering.</li>
+    <li>Via fences run along both sides of every RF line at 1.0 mm pitch. λ/20 at 6 GHz is about 1.4 mm on this stackup. Use a via array under every exposed pad and the PHA-1+ tab, which dissipates 0.73 W.</li>
+    <li>In the filter bank, space the rows at least 5 mm apart with a via fence between them. Put each band's input and output on opposite sides of a can wall if possible. Leakage around the filters, not the filters themselves, sets the harmonic floor.</li>
+    <li>Place each coupled port's π pad right at the coupler pin. Run the receiver taps straight to the edge SMAs, not along the main line.</li>
+    <li>FR4 is fine for rev 0: the longest RF run is about 60 mm, roughly 0.6 dB at 6 GHz, and calibration removes it. Move to RO4350B if drift with temperature or humidity shows up in repeat calibrations.</li>
+    <li>Decouple each RF IC supply pin with 100 pF (0402, self-resonance above 6 GHz) at the pin, plus 10 nF and 1 µF nearby.</li>
+  </ul>
+</div>
+
+</section>
+
+<section>
+  <h2><span class="tag">06</span>Risks and open decisions</h2>
+  <div class="note warn prose"><b>Coupler directivity sets the calibration burden.</b> The SCBD-16 guarantees only 13 dB of directivity at 4.2–6 GHz, which covers 3f0 for f0 above 1.4 GHz. Raw b-waves there carry a large leakage term from the a-waves. Plan on a full vector calibration at every harmonic frequency (12-term SOLT plus a power cal), and check that the leakage stays stable over time and temperature. The non-flat coupling (25 dB at 1 GHz down to 16 dB at 4–6 GHz) is also removed by calibration.</div>
+  <ul class="prose">
+    <li><b>Order the SCBD-16-63HP+ now.</b> It is listed as zero stock until 12/11/2026. The fallback is SCBD-10-63HP+ in all four positions, with 3 dB more pad on the taps, but its directivity is worse (9 dB min above 4.2 GHz).</li>
+    <li><b>Cross-harmonic phase.</b> X-parameters need the phase of 2f0 and 3f0 relative to f0. That requires a harmonic phase reference, such as a comb generator, at the calibration plane. This belongs to the receiver design, but J4 AUX or a P1 adapter is where it would be applied.</li>
+    <li><b>Driver harmonics are not published.</b> Measure PHA-1+ H2 and H3 on the first board with the FieldFox SA at P1, in bypass and then in each band. The filters have about 61 dB of margin at the worst corner.</li>
+    <li><b>PLL output is not really flat at +5 dBm.</b> Both PLLs will vary with frequency, and PLL-B may be lower at 6 GHz. The DSA tables absorb this, but the tickle maximum at 6 GHz drops dB for dB.</li>
+    <li><b>Band edges.</b> The bands are A 1.00–1.30, B 1.30–1.70 and C 1.70–2.00 GHz. Points within about 20 MHz of 1.30 and 1.70 GHz can use either band. Measure both on the first board as a self-check.</li>
+    <li><b>Lock-in compatibility.</b> J7–J10 are SMA, so the current bench mixers and SR830 chain can read a1/b1/a2/b2 right away. That lets the receiver be developed against this board before the on-board mixers exist.</li>
+  </ul>
+</section>
+
+
+</main>
